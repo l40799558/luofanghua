@@ -1,0 +1,13 @@
+# Core automation dependencies
+PyAutoGUI==0.9.54
+Pillow==10.1.0
+opencv-python==4.8.1.78
+
+# Configuration and environment
+python-dotenv==1.0.0
+
+# Additional utilities
+numpy==1.26.2
+pywin32==306; sys_platform == 'win32'
+pyobjc-framework-Quartz==10.1; sys_platform == 'darwin'
+python-xlib==0.33; sys_platform == 'linux'

@@ -1,0 +1,93 @@
+name: "Quest Completion - Delivery Quest"
+description: "Automated quest completion for delivery tasks"
+retry_count: 3
+retry_delay: 1.5
+timeout: 600.0
+enabled: true
+
+steps:
+  - name: "Navigate to Quest Giver"
+    type: "navigate"
+    target: "quest_giver_npc"
+    method: "template_click"
+    template: "templates/npcs/quest_giver.png"
+    confirm_arrival: true
+    arrival_timeout: 15.0
+    retry_count: 3
+
+  - name: "Interact with Quest Giver"
+    type: "click"
+    template: "templates/npcs/quest_giver.png"
+    button: "left"
+    clicks: 1
+    wait_after: 1.0
+    retry_count: 3
+
+  - name: "Accept Quest"
+    type: "action"
+    name: "accept_quest"
+    parameters:
+      accept_template: "templates/ui/accept_quest_button.png"
+    wait_after: 2.0
+
+  - name: "Wait for Quest Dialog"
+    type: "wait"
+    condition:
+      type: "state"
+      name: "in_dialog"
+    timeout: 5.0
+    check_interval: 0.3
+
+  - name: "Close Dialog"
+    type: "action"
+    name: "close_dialog"
+    parameters:
+      close_key: "escape"
+    wait_after: 1.0
+
+  - name: "Navigate to Delivery Location"
+    type: "navigate"
+    target: "delivery_location"
+    method: "auto"
+    template: "templates/locations/delivery_marker.png"
+    confirm_arrival: true
+    arrival_timeout: 25.0
+    retry_count: 3
+
+  - name: "Find Target NPC"
+    type: "click"
+    template: "templates/npcs/delivery_target.png"
+    button: "left"
+    clicks: 1
+    wait_after: 1.0
+    retry_count: 5
+
+  - name: "Deliver Item"
+    type: "action"
+    name: "dialog_interact"
+    parameters:
+      dialog_option: "templates/ui/deliver_option.png"
+      wait_time: 2.0
+    wait_after: 2.0
+
+  - name: "Turn In Quest"
+    type: "action"
+    name: "turn_in_quest"
+    parameters:
+      turn_in_template: "templates/ui/turn_in_button.png"
+    wait_after: 3.0
+
+  - name: "Wait for Quest Complete"
+    type: "wait"
+    condition:
+      type: "state"
+      name: "quest_complete"
+    timeout: 10.0
+    check_interval: 0.5
+
+  - name: "Close Quest Complete Dialog"
+    type: "action"
+    name: "close_dialog"
+    parameters:
+      close_key: "space"
+    wait_after: 1.0

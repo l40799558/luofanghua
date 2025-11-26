@@ -1,0 +1,79 @@
+name: "Teleport Navigation - City Hopping"
+description: "Demonstrates teleport mechanics and fast travel"
+retry_count: 2
+retry_delay: 2.0
+timeout: 120.0
+enabled: true
+
+steps:
+  - name: "Open Teleport Menu"
+    type: "action"
+    name: "open_teleport_menu"
+    parameters:
+      teleport_key: "t"
+    wait_after: 1.5
+
+  - name: "Select Capital City"
+    type: "click"
+    template: "templates/ui/teleport_capital.png"
+    button: "left"
+    clicks: 1
+    wait_after: 1.0
+    retry_count: 3
+
+  - name: "Confirm Teleport"
+    type: "click"
+    template: "templates/ui/teleport_confirm.png"
+    button: "left"
+    clicks: 1
+    wait_after: 3.0
+    retry_count: 3
+
+  - name: "Wait for Teleport Complete",
+    type: "teleport"
+    destination: "capital_city"
+    method: "menu"
+    wait_time: 3.0
+    location_templates:
+      - "templates/locations/capital_city_marker.png"
+      - "templates/locations/capital_city_sign.png"
+
+  - name: "Navigate to Guild Hall",
+    type: "navigate"
+    target: "guild_hall"
+    method: "auto"
+    template: "templates/locations/guild_hall.png"
+    confirm_arrival: true
+    arrival_timeout: 15.0
+
+  - name: "Use Return Teleport",
+    type: "action"
+    name: "use_return_scroll"
+    parameters:
+      return_key: "r"
+    wait_after: 3.0
+
+  - name: "Wait for Return Complete",
+    type: "wait"
+    condition:
+      type: "location"
+      name: "home_city"
+    timeout: 10.0
+    check_interval: 0.5
+
+  - name: "Quick Teleport to Dungeon",
+    type: "teleport"
+    destination: "dungeon_entrance"
+    method: "skill"
+    skill_key: "b"
+    wait_time: 2.0
+    location_templates:
+      - "templates/locations/dungeon_entrance.png"
+
+  - name: "Confirm Dungeon Arrival",
+    type: "wait"
+    condition:
+      type: "template"
+      template: "templates/locations/dungeon_sign.png"
+    timeout: 5.0
+    check_interval: 0.5

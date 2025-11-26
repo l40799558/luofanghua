@@ -1,0 +1,94 @@
+{
+  "name": "Battle Training - Combat Practice",
+  "description": "Automated combat training against training dummies",
+  "retry_count": 2,
+  "retry_delay": 3.0,
+  "timeout": 180.0,
+  "enabled": true,
+  "steps": [
+    {
+      "name": "Navigate to Training Area",
+      "type": "navigate",
+      "target": "training_grounds",
+      "method": "minimap",
+      "minimap_template": "templates/minimap/training_grounds.png",
+      "minimap_region": [50, 50, 200, 200],
+      "confirm_arrival": true,
+      "arrival_timeout": 20.0,
+      "retry_count": 3
+    },
+    {
+      "name": "Find Training Dummy",
+      "type": "click",
+      "template": "templates/npcs/training_dummy.png",
+      "button": "left",
+      "clicks": 1,
+      "wait_after": 1.0,
+      "retry_count": 5
+    },
+    {
+      "name": "Start Combat",
+      "type": "action",
+      "name": "start_battle",
+      "parameters": {
+        "target_template": "templates/npcs/training_dummy.png",
+        "auto_battle": true
+      },
+      "wait_after": 2.0,
+      "retry_count": 3
+    },
+    {
+      "name": "Wait for Combat State",
+      "type": "wait",
+      "condition": {
+        "type": "state",
+        "name": "in_combat"
+      },
+      "timeout": 5.0,
+      "check_interval": 0.3
+    },
+    {
+      "name": "Use Primary Skill",
+      "type": "action",
+      "name": "use_skill",
+      "parameters": {
+        "skill_key": "1",
+        "target_template": "templates/npcs/training_dummy.png"
+      },
+      "wait_after": 1.5
+    },
+    {
+      "name": "Use Secondary Skill",
+      "type": "action",
+      "name": "use_skill",
+      "parameters": {
+        "skill_key": "2"
+      },
+      "wait_after": 2.0
+    },
+    {
+      "name": "Wait for Combat End",
+      "type": "wait",
+      "condition": {
+        "type": "state",
+        "name": "not_in_combat"
+      },
+      "timeout": 30.0,
+      "check_interval": 1.0
+    },
+    {
+      "name": "Rest and Recover",
+      "type": "delay",
+      "duration": 5.0
+    },
+    {
+      "name": "Use Healing Skill",
+      "type": "action",
+      "name": "use_skill",
+      "parameters": {
+        "skill_key": "h"
+      },
+      "wait_after": 3.0
+    }
+  ]
+}

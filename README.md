@@ -1,273 +1,333 @@
-# Screen Control Toolkit
+# MHXY Bot
 
-A comprehensive Python toolkit for GUI automation that wraps PyAutoGUI and OpenCV functionality. Provides screenshot capture, template matching, fuzzy matching, wait-for-image operations, click/drag actions, text input, and safety delays.
+An automation script for MHXY (梦幻西游) game tasks, featuring auto-login functionality using screen automation.
 
 ## Features
 
-- **Screenshot Capture**: Capture full screen or specific regions
-- **Template Matching**: Find images on screen with confidence thresholds
-- **Fuzzy Matching**: Adjustable confidence levels for flexible matching
-- **Wait Operations**: Wait for images to appear/disappear with timeout handling
-- **Mouse Control**: Click, double-click, right-click, drag operations
-- **Keyboard Input**: Type text, press keys, use hotkeys
-- **Region Support**: Define and search within specific screen regions
-- **Retry Logic**: Built-in retry mechanisms for unreliable operations
-- **Template Management**: Organized template directory convention with loader
-- **Unit Testable**: Dependency-injectable image provider for testing
-- **Safety Features**: Configurable delays and fail-safe mechanisms
+- **Auto Login**: Automated game login with template matching and retry logic
+- **Game Launch**: Support for both web-based and client-based games
+- **Window Management**: Automatic window detection and focusing
+- **State Detection**: Intelligent detection of login states and game screens
+- **Error Handling**: Comprehensive error detection and reporting
+- **Retry Logic**: Configurable retry attempts with backoff delays
+- **Template Matching**: High-precision image recognition for UI elements
+- **Cross-Platform**: Support for Windows, macOS, and Linux
+
+## Prerequisites
+
+### System Requirements
+
+- **Python**: 3.10 or higher
+- **Operating System**: Windows, macOS, or Linux
+- **Screen Resolution**: 1920x1080 (default, configurable)
+- **Memory**: Minimum 4GB RAM recommended
+
+### Platform-Specific Requirements
+
+#### Windows
+- Administrator privileges may be required for automation features
+- Accessibility permissions for screen recording and input control
+
+#### macOS
+- Accessibility permissions for Terminal/IDE
+  - System Preferences → Security & Privacy → Privacy → Accessibility
+- Screen Recording permissions
+  - System Preferences → Security & Privacy → Privacy → Screen Recording
+
+#### Linux
+- X11 or Wayland display server
+- `xdotool` for window management: `sudo apt-get install xdotool`
+- `wmctrl` for window control: `sudo apt-get install wmctrl`
 
 ## Installation
+
+### 1. Clone the Repository
+
+```bash
+git clone <repository-url>
+cd mhxy-bot
+```
+
+### 2. Create Virtual Environment (Recommended)
+
+```bash
+python -m venv venv
+
+# On Windows
+venv\Scripts\activate
+
+# On macOS/Linux
+source venv/bin/activate
+```
+
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Quick Start
+## Configuration
 
-### Basic Screenshot and Click
+### 1. Create Configuration File
 
-```python
-from screen_control import ScreenController
+Copy the example environment file and edit with your credentials:
 
-controller = ScreenController()
-
-# Capture screenshot
-screenshot = controller.capture_screenshot()
-
-# Click at coordinates
-controller.click_at(500, 300)
-
-# Type text
-controller.type_text("Hello, World!")
+```bash
+cp .env.example .env
 ```
 
-### Template Matching
+### 2. Edit Configuration
 
-```python
-from screen_control import TemplateLoader, find_template
+Open `.env` and configure the following **required** settings:
 
-# Load a template
-loader = TemplateLoader("templates")
-button = loader.load("buttons/ok.png")
+```env
+# Game type: "web" or "client"
+GAME_TYPE=web
 
-# Find and get coordinates
-result = find_template(button, confidence=0.8)
-print(f"Found at: {result.center}")
-print(f"Confidence: {result.confidence}")
+# Authentication (REQUIRED)
+USERNAME=your_username_here
+PASSWORD=your_password_here
+
+# Game-specific settings
+GAME_URL=https://game.example.com        # For web games
+GAME_EXECUTABLE=/path/to/game.exe        # For client games
+GAME_WINDOW_TITLE=梦幻西游                 # Window title to detect
 ```
 
-### Wait for Image
+### 3. Optional Configuration
 
-```python
-from screen_control import wait_for_image, ScreenController
+Additional settings you can customize:
 
-loader = TemplateLoader("templates")
-button = loader.load("buttons/submit.png")
+- **SCREEN_WIDTH/HEIGHT**: Your screen resolution
+- **ACTION_DELAY**: Delay between actions in seconds (default: 0.5)
+- **CONFIDENCE_THRESHOLD**: Image recognition confidence (0-1, default: 0.8)
+- **LOGIN_TIMEOUT**: Time to wait for successful login (default: 60s)
+- **MAX_RETRIES**: Maximum login attempts (default: 3)
+- **LOG_LEVEL**: Logging verbosity (DEBUG, INFO, WARNING, ERROR, CRITICAL)
 
-# Wait for button to appear (with timeout)
-result = wait_for_image(button, timeout=10)
+See `.env.example` for all available configuration options.
 
-# Click it
-controller = ScreenController()
-controller.click_at(*result.center)
+## Template Setup
+
+The auto-login feature requires template images for UI element recognition. Follow these steps:
+
+### 1. Capture Login Templates
+
+Navigate to the `templates/login/` directory and capture the following templates:
+
+#### Required Templates:
+- `username_field.png` - Username input field
+- `password_field.png` - Password input field
+- `login_button.png` - Login/submit button
+- `main_hud.png` - Main game HUD (confirms successful login)
+- `character_select.png` - Character selection screen (if applicable)
+- `error_dialog.png` - Login error dialog
+- `captcha_dialog.png` - Captcha/verification dialog
+
+### 2. Template Capture Guidelines
+
+1. **High Quality Screenshots**: Use lossless PNG format
+2. **Precise Cropping**: Include only the specific UI element
+3. **Unique Features**: Include distinctive visual characteristics
+4. **Consistent Resolution**: Capture at your game's native resolution
+5. **Appropriate Size**: Keep templates between 50x50 to 300x300 pixels
+
+### 3. Testing Templates
+
+After capturing templates, test them:
+
+```bash
+python -m mhxy_bot login --verbose
 ```
 
-### Find and Click in One Step
+The system will report which templates are loaded successfully and any issues encountered.
 
-```python
-from screen_control import ScreenController, TemplateLoader
+## Usage
 
-controller = ScreenController()
-loader = TemplateLoader("templates")
-button = loader.load("buttons/ok.png")
+### Basic Login Test
 
-# Find and click in one operation
-result = controller.click_template(button, confidence=0.8)
+Test the auto-login functionality:
+
+```bash
+python -m mhxy_bot login
 ```
 
-### Using Regions
+### Verbose Mode
 
-```python
-from screen_control import Region, find_template
+Run with detailed logging:
 
-# Define a search region (e.g., bottom-right quadrant)
-region = Region(x=960, y=540, width=960, height=540)
-
-# Search only within this region
-result = find_template(button, region=region)
+```bash
+python -m mhxy_bot login --verbose
 ```
 
-### Wait Operations
+### Dry Run Mode
 
-```python
-from screen_control import (
-    wait_for_image,
-    wait_for_image_to_disappear,
-    wait_until_stable
-)
+Test without performing actual actions:
 
-# Wait for image to appear
-result = wait_for_image(template, timeout=10)
-
-# Wait for loading spinner to disappear
-wait_for_image_to_disappear(loading_spinner, timeout=30)
-
-# Wait for dialog to stabilize (useful for animations)
-result = wait_until_stable(
-    dialog,
-    stable_duration=1.0,
-    position_tolerance=5
-)
+```bash
+python -m mhxy_bot login --dry-run
 ```
 
 ### Custom Configuration
 
-```python
-from screen_control import ScreenController, ScreenControlConfig
+Use a custom configuration file:
 
-# Create custom config
-config = ScreenControlConfig(
-    click_delay=0.1,
-    type_delay=0.02,
-    move_duration=0.2,
-    default_timeout=5.0,
-    fail_safe=True
-)
-
-# Use with controller
-controller = ScreenController(config=config)
+```bash
+python -m mhxy_bot --config /path/to/.env login
 ```
 
-## Template Organization
-
-Templates should be organized in the `templates/` directory:
-
-```
-templates/
-├── buttons/
-│   ├── ok.png
-│   ├── cancel.png
-│   └── submit.png
-├── icons/
-│   ├── search.png
-│   └── settings.png
-└── dialogs/
-    ├── confirmation.png
-    └── error.png
-```
-
-Access them using the `TemplateLoader`:
+### Using as a Python Module
 
 ```python
-loader = TemplateLoader("templates")
+from mhxy_bot import login, LoginResult
 
-# Load with subdirectory
-ok_button = loader.load("buttons/ok.png")
+# Perform login
+result: LoginResult = login()
 
-# List all templates
-all_templates = loader.list_templates()
-
-# Preload commonly used templates
-loader.preload([
-    "buttons/ok.png",
-    "buttons/cancel.png"
-])
+if result.success:
+    print(f"✅ Login successful! (Attempt {result.attempt_count})")
+    print(f"Message: {result.message}")
+else:
+    print(f"❌ Login failed! (Attempt {result.attempt_count})")
+    print(f"Message: {result.message}")
 ```
 
-## Unit Testing
+## Project Structure
 
-The toolkit is designed to be unit-testable using dependency injection:
-
-```python
-from screen_control import ScreenController, MockImageProvider
-import numpy as np
-
-# Create mock image for testing
-mock_image = np.zeros((1080, 1920, 3), dtype=np.uint8)
-mock_provider = MockImageProvider(mock_image)
-
-# Use in tests
-controller = ScreenController(image_provider=mock_provider)
-screenshot = controller.capture_screenshot()
+```
+mhxy-bot/
+├── src/
+│   └── mhxy_bot/
+│       ├── __init__.py          # Package initialization
+│       ├── __main__.py          # CLI entry point
+│       ├── auth.py              # Authentication and auto-login
+│       ├── config.py            # Configuration management
+│       └── logger.py            # Logging setup
+├── screen_control/              # Screen automation toolkit
+├── templates/                   # Template images for recognition
+│   ├── login/                   # Login screen templates
+│   └── game/                    # In-game templates
+├── assets/                      # Additional assets
+├── logs/                        # Log files (auto-created)
+├── screenshots/                 # Screenshot storage (auto-created)
+├── .env                         # Your configuration (git-ignored)
+├── .env.example                 # Example configuration
+├── requirements.txt             # Python dependencies
+└── README.md                    # This file
 ```
 
-## API Reference
+## Auto-Login Process
 
-### Core Classes
+The auto-login feature follows this workflow:
 
-- **ScreenController**: Main controller for screen automation
-- **Region**: Rectangular region definition with utility methods
-- **TemplateLoader**: Load and cache template images
-- **ScreenControlConfig**: Configuration for delays and timeouts
+1. **Game Launch**: Automatically launches the game (web or client)
+2. **Window Focus**: Detects and focuses the game window
+3. **State Detection**: Identifies current login state
+4. **Credential Input**: Enters username and password
+5. **Login Submission**: Clicks the login button
+6. **Success Verification**: Confirms successful login via HUD detection
+7. **Error Handling**: Handles errors, captchas, and retry logic
 
-### Template Matching
+### Supported Login States
 
-- **find_template()**: Find single occurrence of template
-- **find_all_templates()**: Find all occurrences of template
-- **TemplateMatchResult**: Result of template matching operation
+- **login_screen**: Initial login screen with username/password fields
+- **character_select**: Character selection screen
+- **in_game**: Successfully logged into the game world
+- **error**: Login error dialog detected
+- **captcha**: Captcha or verification required
+- **unknown**: Unable to determine current state
 
-### Wait Operations
+## Safety and Best Practices
 
-- **wait_for_image()**: Wait for image to appear
-- **wait_for_image_to_disappear()**: Wait for image to disappear
-- **wait_until_stable()**: Wait for image to stabilize (stop moving)
-- **wait_for_condition()**: Wait for custom condition
-- **retry_on_failure()**: Retry function on failure
+### ⚠️ Important Safety Notes
 
-### Exceptions
+1. **Failsafe Feature**: PyAutoGUI has a failsafe where moving the mouse to the top-left corner (0,0) will abort the program
+2. **Action Delays**: Configurable delays prevent detection and system overload
+3. **Manual Override**: Always interrupt the bot with `Ctrl+C` if needed
+4. **Template Testing**: Test templates thoroughly before automation
+5. **Window Focus**: Ensure the game window is visible during operation
+6. **Screen Lock**: Do not lock your screen while the bot is running
 
-- **ScreenControlError**: Base exception
-- **TimeoutError**: Operation timed out
-- **ImageNotFoundError**: Template not found
-- **RegionError**: Invalid region definition
-- **TemplateLoadError**: Failed to load template
+### Best Practices
 
-## Examples
+- **Start Small**: Test login functionality before full automation
+- **Monitor Logs**: Check `logs/mhxy_bot.log` for detailed operation logs
+- **Template Quality**: Use high-quality, unique templates for reliable matching
+- **Configuration**: Adjust delays and timeouts based on your system performance
+- **Security**: Keep your `.env` file secure and never commit it to version control
 
-See the `examples/` directory for comprehensive usage examples:
+## Troubleshooting
 
-- `basic_usage.py`: Basic operations (screenshots, clicks, keyboard)
-- `advanced_usage.py`: Advanced workflows and patterns
+### Common Issues
 
-## Configuration Options
+**Template Not Found**
+- Verify template files exist in `templates/login/` directory
+- Check file names match exactly (case-sensitive)
+- Ensure templates are in PNG format
 
-```python
-ScreenControlConfig(
-    default_delay=0.1,        # Default delay after actions
-    click_delay=0.2,          # Delay after clicks
-    type_delay=0.05,          # Delay between keystrokes
-    move_duration=0.25,       # Duration for mouse movements
-    screenshot_delay=0.0,     # Delay before screenshots
-    default_timeout=10.0,     # Default timeout for waits
-    default_confidence=0.8,   # Default confidence threshold
-    fail_safe=True,           # PyAutoGUI fail-safe
-    pause=0.1                 # PyAutoGUI pause between actions
-)
-```
+**Login Button Not Found**
+- Check confidence threshold in configuration
+- Verify template quality and uniqueness
+- Ensure game is at correct login screen
 
-## Best Practices
+**Game Window Not Found**
+- Verify `GAME_WINDOW_TITLE` matches your game window
+- Ensure game is running and visible
+- Check platform-specific window management tools
 
-1. **Template Quality**: Use high-quality, unique templates
-2. **Confidence Levels**: Start with 0.8 and adjust as needed
-3. **Regions**: Use regions to speed up searches and avoid false positives
-4. **Timeouts**: Set appropriate timeouts for your use case
-5. **Safety Delays**: Configure delays to match application response times
-6. **Error Handling**: Always handle `TimeoutError` and `ImageNotFoundError`
-7. **Template Organization**: Keep templates organized in subdirectories
-8. **Testing**: Use `MockImageProvider` for unit testing
+**Permission Denied Errors**
+- macOS: Grant accessibility and screen recording permissions
+- Windows: Run as administrator if needed
+- Linux: Check X server access permissions
 
-## Requirements
+**Configuration Validation Failed**
+- Ensure USERNAME and PASSWORD are set in `.env`
+- Verify all paths exist and are writable
+- Check numeric values are valid (positive numbers)
 
-- Python 3.7+
-- pyautogui
-- opencv-python
-- numpy
-- Pillow
+### Getting Help
+
+1. Check the logs in `logs/mhxy_bot.log` for detailed error messages
+2. Verify your environment meets all prerequisites
+3. Ensure all dependencies are correctly installed
+4. Review the configuration in `.env`
+5. Test with `--verbose` flag for detailed output
+
+## Development Status
+
+**Current Version**: 0.1.0 (Alpha)
+
+### Implemented
+- ✅ Auto-login functionality with template matching
+- ✅ Game launch support (web and client)
+- ✅ Window detection and focusing
+- ✅ State detection and verification
+- ✅ Retry logic with backoff
+- ✅ Error handling and reporting
+- ✅ CLI interface for testing
+- ✅ Configuration management
+- ✅ Template system
+- ✅ Cross-platform support
+
+### Pending Implementation
+- ⏳ Character selection automation
+- ⏳ Captcha handling
+- ⏳ Session management and refresh
+- ⏳ Logout functionality
+- ⏳ Full game automation features
 
 ## License
 
-MIT License
+MIT License - See LICENSE file for details
+
+## Disclaimer
+
+This bot is for educational and personal use only. Use at your own risk. The authors are not responsible for any consequences resulting from the use of this software. Always comply with the game's terms of service and applicable laws.
 
 ## Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+Contributions are welcome! Please ensure your code:
+- Follows existing code style and conventions
+- Includes appropriate logging
+- Updates documentation as needed
+- Tests thoroughly before submission

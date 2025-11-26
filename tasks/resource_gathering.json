@@ -1,0 +1,86 @@
+{
+  "name": "Resource Gathering - Iron Ore",
+  "description": "Automated iron ore gathering at mining location",
+  "retry_count": 3,
+  "retry_delay": 2.0,
+  "timeout": 300.0,
+  "enabled": true,
+  "steps": [
+    {
+      "name": "Navigate to Mining Area",
+      "type": "navigate",
+      "target": "iron_mine",
+      "method": "minimap",
+      "minimap_template": "templates/minimap/iron_mine.png",
+      "minimap_region": [50, 50, 200, 200],
+      "confirm_arrival": true,
+      "arrival_timeout": 20.0,
+      "retry_count": 3,
+      "retry_delay": 1.0
+    },
+    {
+      "name": "Wait for Area Load",
+      "type": "wait",
+      "condition": {
+        "type": "location",
+        "name": "iron_mine"
+      },
+      "timeout": 10.0,
+      "check_interval": 0.5
+    },
+    {
+      "name": "Find Iron Ore Node",
+      "type": "click",
+      "template": "templates/items/iron_ore_node.png",
+      "button": "left",
+      "clicks": 1,
+      "wait_after": 1.0,
+      "retry_count": 5,
+      "retry_delay": 0.5
+    },
+    {
+      "name": "Gather Resources",
+      "type": "action",
+      "name": "gather_resource",
+      "parameters": {
+        "resource_template": "templates/items/iron_ore_node.png",
+        "gather_time": 4.0
+      },
+      "wait_after": 2.0,
+      "retry_count": 3
+    },
+    {
+      "name": "Wait for Gathering Complete",
+      "type": "wait",
+      "condition": {
+        "type": "state",
+        "name": "not_gathering"
+      },
+      "timeout": 10.0,
+      "check_interval": 0.5
+    },
+    {
+      "name": "Check Inventory Space",
+      "type": "action",
+      "name": "open_inventory",
+      "parameters": {
+        "inventory_key": "i"
+      },
+      "wait_after": 1.0
+    },
+    {
+      "name": "Close Inventory",
+      "type": "action",
+      "name": "close_dialog",
+      "parameters": {
+        "close_key": "escape"
+      },
+      "wait_after": 0.5
+    },
+    {
+      "name": "Repeat Gathering",
+      "type": "delay",
+      "duration": 2.0
+    }
+  ]
+}
